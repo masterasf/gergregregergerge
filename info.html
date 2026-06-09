@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>demObywatel | Informacje</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="generator.css">
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #121212; color: #ffffff; padding: 20px; }
+        header { text-align: center; margin-bottom: 20px; }
+        .content { max-width: 800px; margin: 0 auto; }
+        .content h2 { color: #FFF; }
+        .content p { line-height: 1.6; }
+        .back-button { display: inline-block; margin-top: 20px; padding: 10px 20px; color: #ffffff; background-color: #1e1e1e; text-decoration: none; border-radius: 5px; }
+        .back-button:hover { background-color: #333; }
+        .loader { position: fixed; top:0; left:0; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; background:#121212; transition: opacity 0.75s, visibility 0.75s; }
+        .loader--hidden { opacity:0; visibility:hidden; }
+        .loader::after { content:""; width:75px; height:75px; border:15px solid #dddddd; border-top-color:#1e1e1e; border-radius:50%; animation:loading 0.75s ease infinite; }
+        @keyframes loading { from{transform:rotate(0turn)} to{transform:rotate(1turn)} }
+    </style>
+    <script>
+        window.addEventListener("load", () => {
+            const loader = document.querySelector(".loader");
+            loader.classList.add("loader--hidden");
+            loader.addEventListener("transitionend", () => { if(loader.parentNode) loader.parentNode.removeChild(loader); });
+        });
+    </script>
+</head>
+<body>
+    <div class="loader"></div>
+    <header>
+        <h1>demObywatel | Informacje i Regulamin <i class="fas fa-info-circle"></i></h1>
+        <a href="index.html" class="back-button"><i class="fas fa-arrow-left"></i> Powrót</a>
+    </header>
+    <div class="content">
+        <h2>O nas</h2>
+        <p>demObywatel został stworzony, aby umożliwić użytkownikom tworzenie przykładowych stron imitujących aplikację mObywatel.</p>
+
+        <h2>Jak używać generatora?</h2>
+        <p>Wypełnij wszystkie pola danymi, a następnie wygeneruj stronę. Wygenerowany dokument otworzy się w nowej karcie — możesz go zapisać lub dodać do ekranu głównego.</p>
+
+        <b style="color:green"> Android <i class="fab fa-android" style="color: #0ecb01;"></i></b>
+        <li>Uruchom stronę w Chrome</li>
+        <li>Naciśnij trzy kropki w prawym górnym rogu</li>
+        <li>Naciśnij „Dodaj do ekranu głównego"</li>
+        <li>Wpisz nazwę i naciśnij „Dodaj"</li>
+
+        <b style="color:white"> iOS <i class="fab fa-apple" style="color: #ffffff;"></i></b>
+        <li>Uruchom stronę w Safari</li>
+        <li>Naciśnij strzałkę w górę na dolnym pasku</li>
+        <li>Naciśnij „Dodaj do ekranu głównego"</li>
+        <li>Wpisz nazwę i naciśnij „Dodaj"</li>
+
+        <h2>Uwaga</h2>
+        <p>demObywatel jest przeznaczony wyłącznie do celów demonstracyjnych i edukacyjnych.</p>
+    </div>
+</body>
+</html>

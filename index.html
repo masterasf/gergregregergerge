@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>demObywatel | Generator</title>
+    <link rel="shortcut icon" href="dowod_files/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="generator.css">
+    <style>
+        .loader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #121212;
+            transition: opacity 0.75s, visibility 0.75s;
+            z-index: 9999;
+        }
+        .loader--hidden { opacity: 0; visibility: hidden; }
+        .loader::after {
+            content: "";
+            width: 75px; height: 75px;
+            border: 15px solid #dddddd;
+            border-top-color: #1e1e1e;
+            border-radius: 50%;
+            animation: loading 0.75s ease infinite;
+        }
+        @keyframes loading {
+            from { transform: rotate(0turn); }
+            to   { transform: rotate(1turn); }
+        }
+        .informacja { text-align: center; }
+
+        /* Podgląd zdjęcia */
+        #photo-preview {
+            display: none;
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 8px;
+            border: 1px solid #444;
+        }
+        .photo-upload-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .photo-options {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        #upload-btn {
+            background: #3b3b3b;
+            color: #ddd;
+            border: 1px solid #555;
+            border-radius: 5px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        #upload-btn:hover { background: #4a4a4a; }
+        #file-input { display: none; }
+        #link_zdjecia { flex: 1; min-width: 150px; }
+    </style>
+    <script>
+        window.addEventListener("load", () => {
+            const loader = document.querySelector(".loader");
+            loader.classList.add("loader--hidden");
+            loader.addEventListener("transitionend", () => {
+                if (loader.parentNode) loader.parentNode.removeChild(loader);
+            });
+        });
+    </script>
+</head>
+<body>
+    <header>
+        <h1>demObywatel | Generator <i class="fas fa-user"></i></h1>
+    </header>
+    <div class="loader"></div>
+    <div class="content">
+        <form id="gen-form" onsubmit="generateDowod(event)">
+
+            <label for="imie">Imię:</label>
+            <input type="text" id="imie" name="imie" placeholder="Jan" required><br><br>
+
+            <label for="nazwisko">Nazwisko:</label>
+            <input type="text" id="nazwisko" name="nazwisko" placeholder="Kowalski" required><br><br>
+
+            <label for="birthdate">Data urodzenia:</label>
+            <input type="text" id="birthdate" name="birthdate" placeholder="01.01.2000" required><br><br>
+
+            <label for="pesel">PESEL:</label>
+            <input type="text" id="pesel" name="pesel" placeholder="05210169617" required maxlength="11"><br><br>
+
+            <label>Zdjęcie:</label>
+            <div class="photo-upload-row">
+                <div class="photo-options">
+                    <button type="button" id="upload-btn" onclick="document.getElementById('file-input').click()">
+                        <i class="fas fa-upload"></i> Prześlij plik
+                    </button>
+                    <input type="file" id="file-input" accept="image/*" onchange="handleFileUpload(event)">
+                    <input type="text" id="link_zdjecia" name="link_zdjecia" placeholder="lub wklej link do zdjęcia (https://...)">
+                </div>
+                <img id="photo-preview" alt="Podgląd zdjęcia">
+            </div>
+            <br>
+
+            <label for="plec">Płeć:</label><br>
+            <select id="plec" name="plec" required>
+                <option value="">Wybierz...</option>
+                <option value="Mężczyzna">Mężczyzna</option>
+                <option value="Kobieta">Kobieta</option>
+            </select><br><br>
+
+            <input type="submit" value="Generuj">
+        </form>
+    </div>
+    <div class="navbar">
+        <a href="info.html" class="nav-link"><i class="fa fa-info-circle" aria-hidden="true"></i></a>
+    </div>
+
+    <script>
+        let photoDataUrl = null;
+
+        // Podgląd przy wpisywaniu linku
+        document.getElementById('link_zdjecia').addEventListener('input', function() {
+            const val = this.value.trim();
+            const preview = document.getElementById('photo-preview');
+            if (val) {
+                preview.src = val;
+                preview.style.display = 'block';
+                photoDataUrl = null; // link ma priorytet
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                photoDataUrl = e.target.result;
+                const preview = document.getElementById('photo-preview');
+                preview.src = photoDataUrl;
+                preview.style.display = 'block';
+                document.getElementById('link_zdjecia').value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function generateDowod(e) {
+            e.preventDefault();
+            const imie     = document.getElementById('imie').value.trim();
+            const nazwisko = document.getElementById('nazwisko').value.trim();
+            const birthdate= document.getElementById('birthdate').value.trim();
+            const pesel    = document.getElementById('pesel').value.trim();
+            const plec     = document.getElementById('plec').value;
+            const linkZdjecia = document.getElementById('link_zdjecia').value.trim();
+
+            // Źródło zdjęcia: plik (base64) > link > placeholder
+            const photoSrc = photoDataUrl || linkZdjecia || 'dowod_files/placeholder.png';
+
+            // Pobierz szablon HTML dowodu
+            fetch('templates/dowodnowy.html')
+                .then(r => r.text())
+                .then(html => {
+                    // Podstaw dane
+                    html = html.split('{IMIE}').join(imie);
+                    html = html.split('{NAZWISKO}').join(nazwisko);
+                    html = html.split('{BIRTHDATE}').join(birthdate);
+                    html = html.split('{PESEL}').join(pesel);
+                    html = html.split('{PŁEĆ}').join(plec);
+
+                    // Popraw ścieżki relatywne w szablonie (z templates/ do korzenia)
+                    html = html.split('../dowod_files/').join('dowod_files/');
+                    html = html.split('../css/').join('css/');
+                    html = html.split('../images/').join('images/');
+                    html = html.split('../manifest.json').join('manifest.json');
+                    html = html.split('../sw.js').join('sw.js');
+                    html = html.split('dashboard.html').join('index.html');
+
+                    // Zdjęcie — zamień src="zdjecie.png" na wgrane/podane
+                    html = html.split('src="zdjecie.png"').join('src="' + photoSrc + '"');
+
+                    // Otwórz w nowej karcie
+                    const blob = new Blob([html], {type: 'text/html; charset=utf-8'});
+                    const url  = URL.createObjectURL(blob);
+                    window.open(url, '_blank');
+                })
+                .catch(err => {
+                    alert('Błąd wczytywania szablonu: ' + err.message);
+                });
+        }
+    </script>
+</body>
+</html>
